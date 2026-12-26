@@ -1,0 +1,81 @@
+<app-page-header title="Map" description="Where your trolleys are now." />
+
+@if (error()) {
+  <p class="alert-error" role="alert">{{ error() }}</p>
+}
+
+<div class="grid gap-6 lg:grid-cols-[minmax(0,1fr)_20rem]">
+  <app-zone-map
+    class="card h-[60dvh] lg:h-[calc(100dvh-13rem)]"
+    [zones]="ready() ? (zones() ?? []) : []"
+    [trolleys]="ready() ? mapTrolleys() : []"
+    [focus]="focus()"
+  />
+
+  <div class="flex flex-col gap-6 lg:h-[calc(100dvh-13rem)] lg:overflow-y-auto">
+    <section class="card flex flex-col" aria-labelledby="trolleys-title">
+      <h2 id="trolleys-title" class="border-b border-stone-200 px-4 py-3 text-sm font-semibold">
+        Trolleys
+      </h2>
+      @for (trolley of trolleys(); track trolley.id) {
+        <button
+          type="button"
+          class="flex flex-row items-center justify-between gap-3 border-b border-stone-100 px-4 py-3 text-left last:border-0 enabled:cursor-pointer enabled:hover:bg-stone-50 focus-visible:ring-2 focus-visible:ring-brand-600 focus-visible:outline-none focus-visible:ring-inset"
+          [disabled]="!isOnMap(trolley)"
+          (click)="showTrolley(trolley)"
+        >
+          <span class="flex min-w-0 flex-col">
+            <span class="truncate text-sm font-medium text-stone-900">{{ trolley.name }}</span>
+            <span class="truncate text-xs text-stone-500">
+              <span class="font-mono">{{ trolley.code }}</span>
+              @if (trolley.lastSeenAt) {
+                · {{ timeAgo(trolley.lastSeenAt) }}
+              }
+            </span>
+          </span>
+          <app-trolley-status [trolley]="trolley" />
+        </button>
+      } @empty {
+        <p class="px-4 py-6 text-center text-sm text-stone-500">
+          @if (trolleys()) {
+            No trolleys yet. <a routerLink="/trolleys" class="link">Go to trolleys</a>
+          } @else if (!error()) {
+            Loading…
+          }
+        </p>
+      }
+    </section>
+
+    <section class="card flex flex-col" aria-labelledby="zones-title">
+      <h2 id="zones-title" class="border-b border-stone-200 px-4 py-3 text-sm font-semibold">
+        Zones
+      </h2>
+      @for (zone of zones(); track zone.id) {
+        <button
+          type="button"
+          class="flex cursor-pointer flex-row items-center gap-3 border-b border-stone-100 px-4 py-3 text-left last:border-0 hover:bg-stone-50 focus-visible:ring-2 focus-visible:ring-brand-600 focus-visible:outline-none focus-visible:ring-inset"
+          (click)="showZone(zone)"
+        >
+          <app-icon
+            name="map-pin"
+            class="size-4"
+            [class]="zone.active ? 'text-brand-600' : 'text-stone-400'"
+          />
+          <span
+            class="min-w-0 flex-1 truncate text-sm font-medium text-stone-900 first-letter:uppercase"
+            >{{ zone.name }}</span
+          >
+          <span class="text-xs text-stone-500">{{ zone.radiusMeters }} m</span>
+        </button>
+      } @empty {
+        <p class="px-4 py-6 text-center text-sm text-stone-500">
+          @if (zones()) {
+            No zones yet. <a routerLink="/zones" class="link">Go to zones</a>
+          } @else if (!error()) {
+            Loading…
+          }
+        </p>
+      }
+    </section>
+  </div>
+</div>

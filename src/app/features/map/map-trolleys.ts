@@ -1,0 +1,29 @@
+import { MapTrolley } from '../../shared/map/zone-map.component';
+import { trolleyStatus } from '../trolleys/trolley-status';
+import { Trolley, TrolleyPosition } from '../trolleys/trolleys.api';
+
+// Puts each trolley together with its newest position.
+// Not on the map: a trolley that never sent a position, or that is no longer used.
+export function toMapTrolleys(
+  trolleys: Trolley[],
+  positions: TrolleyPosition[],
+  now = Date.now(),
+): MapTrolley[] {
+  const byTrolley = new Map(positions.map((position) => [position.trolleyId, position]));
+  return trolleys.flatMap((trolley) => {
+    const position = byTrolley.get(trolley.id);
+    if (!position || !trolley.active) {
+      return [];
+    }
+    return [
+      {
+        id: trolley.id,
+        code: trolley.code,
+        name: trolley.name,
+        latitude: position.latitude,
+        longitude: position.longitude,
+        online: trolleyStatus(trolley, now) === 'online',
+      },
+    ];
+  });
+}

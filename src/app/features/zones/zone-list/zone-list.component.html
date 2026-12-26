@@ -1,0 +1,52 @@
+<app-page-header title="Zones" description="A zone is a circle on the map: a center and a radius.">
+  @if (isAdmin()) {
+    <button type="button" class="btn-dark" (click)="editing.set('new')">
+      <app-icon name="plus" class="size-4" /> Create zone
+    </button>
+  }
+</app-page-header>
+
+<app-data-table [state]="table" [columns]="columns()" emptyText="No zones yet.">
+  <ng-template appCell="name" [appCellOf]="table" let-zone>
+    <span class="inline-block font-medium text-stone-900 first-letter:uppercase">{{
+      zone.name
+    }}</span>
+  </ng-template>
+
+  <ng-template appCell="center" [appCellOf]="table" let-zone>
+    <span class="font-mono text-xs text-stone-600"
+      >{{ zone.centerLatitude }}, {{ zone.centerLongitude }}</span
+    >
+  </ng-template>
+
+  <ng-template appCell="radiusMeters" [appCellOf]="table" let-zone
+    >{{ zone.radiusMeters }} m</ng-template
+  >
+
+  <ng-template appCell="active" [appCellOf]="table" let-zone>
+    @if (zone.active) {
+      <span class="badge badge-green">Active</span>
+    } @else {
+      <span class="badge badge-stone">Inactive</span>
+    }
+  </ng-template>
+
+  <ng-template appCell="actions" [appCellOf]="table" let-zone>
+    <button
+      type="button"
+      class="link cursor-pointer"
+      [attr.aria-label]="'Edit ' + zone.name"
+      (click)="editing.set(zone)"
+    >
+      Edit
+    </button>
+  </ng-template>
+</app-data-table>
+
+@if (editing(); as what) {
+  <app-zone-dialog
+    [zone]="what === 'new' ? null : what"
+    (saved)="saved($event)"
+    (closed)="editing.set(null)"
+  />
+}

@@ -1,0 +1,106 @@
+<dialog
+  #dialog
+  class="card m-auto w-[calc(100%-2rem)] max-w-xl p-5 backdrop:bg-ink/40 sm:p-6"
+  aria-labelledby="zone-title"
+  (close)="closed.emit()"
+>
+  <form [formGroup]="form" (ngSubmit)="submit()" class="flex flex-col gap-5" novalidate>
+    <h2 id="zone-title" class="text-lg font-semibold text-stone-900">
+      {{ zone() ? 'Edit zone' : 'Create zone' }}
+    </h2>
+
+    <div class="flex flex-col gap-1.5">
+      <label for="name" class="field-label">Name</label>
+      <input
+        id="name"
+        type="text"
+        formControlName="name"
+        autocomplete="off"
+        class="field-input"
+        [attr.aria-invalid]="invalid('name') || null"
+        aria-describedby="name-error"
+      />
+      @if (invalid('name')) {
+        <p id="name-error" class="field-error">Enter a name (150 characters at most).</p>
+      }
+    </div>
+
+    <div class="flex flex-col gap-1.5">
+      <p class="field-label">Center: click on the map, or type it below</p>
+      <app-zone-map
+        class="h-64 cursor-crosshair rounded-lg border border-stone-200"
+        [zones]="preview()"
+        (picked)="pick($event)"
+      />
+    </div>
+
+    <div class="grid gap-5 sm:grid-cols-3">
+      <div class="flex flex-col gap-1.5">
+        <label for="centerLatitude" class="field-label">Latitude</label>
+        <input
+          id="centerLatitude"
+          type="number"
+          step="any"
+          formControlName="centerLatitude"
+          autocomplete="off"
+          class="field-input"
+          [attr.aria-invalid]="invalid('centerLatitude') || null"
+          aria-describedby="centerLatitude-error"
+        />
+        @if (invalid('centerLatitude')) {
+          <p id="centerLatitude-error" class="field-error">Between -90 and 90.</p>
+        }
+      </div>
+      <div class="flex flex-col gap-1.5">
+        <label for="centerLongitude" class="field-label">Longitude</label>
+        <input
+          id="centerLongitude"
+          type="number"
+          step="any"
+          formControlName="centerLongitude"
+          autocomplete="off"
+          class="field-input"
+          [attr.aria-invalid]="invalid('centerLongitude') || null"
+          aria-describedby="centerLongitude-error"
+        />
+        @if (invalid('centerLongitude')) {
+          <p id="centerLongitude-error" class="field-error">Between -180 and 180.</p>
+        }
+      </div>
+      <div class="flex flex-col gap-1.5">
+        <label for="radiusMeters" class="field-label">Radius (m)</label>
+        <input
+          id="radiusMeters"
+          type="number"
+          step="1"
+          formControlName="radiusMeters"
+          autocomplete="off"
+          class="field-input"
+          [attr.aria-invalid]="invalid('radiusMeters') || null"
+          aria-describedby="radiusMeters-error"
+        />
+        @if (invalid('radiusMeters')) {
+          <p id="radiusMeters-error" class="field-error">A whole number, 1 to 100000.</p>
+        }
+      </div>
+    </div>
+
+    @if (zone()) {
+      <label class="flex flex-row items-center gap-2 text-sm text-stone-700">
+        <input type="checkbox" formControlName="active" class="size-4 accent-brand-600" />
+        Active: we still use this zone
+      </label>
+    }
+
+    @if (error()) {
+      <p class="alert-error" role="alert">{{ error() }}</p>
+    }
+
+    <div class="flex flex-row justify-end gap-2">
+      <button type="button" class="btn-secondary" (click)="close()">Cancel</button>
+      <button type="submit" class="btn-dark" [disabled]="saving()">
+        {{ saving() ? 'Saving…' : 'Save' }}
+      </button>
+    </div>
+  </form>
+</dialog>

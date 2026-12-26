@@ -1,0 +1,44 @@
+<app-page-header title="Trolleys" description="Each trolley sends its position with its code.">
+  @if (isAdmin()) {
+    <button type="button" class="btn-dark" (click)="editing.set('new')">
+      <app-icon name="plus" class="size-4" /> Create trolley
+    </button>
+  }
+</app-page-header>
+
+<app-data-table [state]="table" [columns]="columns()" emptyText="No trolleys yet.">
+  <ng-template appCell="code" [appCellOf]="table" let-trolley>
+    <span class="font-mono text-xs text-stone-600">{{ trolley.code }}</span>
+  </ng-template>
+
+  <ng-template appCell="name" [appCellOf]="table" let-trolley>
+    <span class="font-medium text-stone-900">{{ trolley.name }}</span>
+  </ng-template>
+
+  <ng-template appCell="lastSeenAt" [appCellOf]="table" let-trolley>{{
+    trolley.lastSeenAt ? timeAgo(trolley.lastSeenAt) : '—'
+  }}</ng-template>
+
+  <ng-template appCell="active" [appCellOf]="table" let-trolley>
+    <app-trolley-status [trolley]="trolley" />
+  </ng-template>
+
+  <ng-template appCell="actions" [appCellOf]="table" let-trolley>
+    <button
+      type="button"
+      class="link cursor-pointer"
+      [attr.aria-label]="'Edit ' + trolley.name"
+      (click)="editing.set(trolley)"
+    >
+      Edit
+    </button>
+  </ng-template>
+</app-data-table>
+
+@if (editing(); as what) {
+  <app-trolley-dialog
+    [trolley]="what === 'new' ? null : what"
+    (saved)="saved($event)"
+    (closed)="editing.set(null)"
+  />
+}
