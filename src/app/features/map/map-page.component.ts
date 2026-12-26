@@ -14,6 +14,8 @@ import { TrolleyStatusComponent } from '../trolleys/trolley-status.component';
 import { Trolley, TrolleyPosition, TrolleysApi } from '../trolleys/trolleys.api';
 import { Zone, ZonesApi } from '../zones/zones.api';
 import { newestPositions, toMapTrolleys } from './map-trolleys';
+import { TripPanelComponent } from './trip-panel.component';
+import { around, toLines } from './trip';
 
 const REFRESH_MS = 5_000;
 // with the live connection, we still ask for everything again, but only once every 6 times (30 seconds)
@@ -28,6 +30,7 @@ const LIVE_REFRESH_TICKS = 6;
     IconComponent,
     ZoneMapComponent,
     TrolleyStatusComponent,
+    TripPanelComponent,
     RouterLink,
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -49,6 +52,10 @@ export class MapPageComponent {
   private readonly positions = signal<TrolleyPosition[]>([]);
   // where the user asked the map to go
   protected readonly focus = signal<MapFocus | null>(null);
+
+  // the way one trolley went, chosen in the trip panel
+  protected readonly trip = signal<TrolleyPosition[]>([]);
+  protected readonly tripLines = computed(() => toLines(this.trip()));
 
   protected readonly mapTrolleys = computed(() =>
     toMapTrolleys(this.trolleys() ?? [], this.positions(), this.outsideIds()),
@@ -120,6 +127,13 @@ export class MapPageComponent {
     const point = this.pointById().get(trolley.id);
     if (point) {
       this.focus.set({ latitude: point.latitude, longitude: point.longitude, radiusMeters: 150 });
+    }
+  }
+
+  protected showTrip(trip: TrolleyPosition[]): void {
+    const place = around(trip);
+    if (place) {
+      this.focus.set(place);
     }
   }
 

@@ -20,7 +20,7 @@ export interface Trolley extends UpdateTrolleyRequest {
   lastSeenAt: string | null; // null until its first position arrives
 }
 
-// The newest position of one trolley (TrolleyPositionResponse)
+// One position of a trolley (TrolleyPositionResponse)
 export interface TrolleyPosition {
   id: number;
   trolleyId: number;
@@ -41,6 +41,13 @@ export class TrolleysApi {
   // one position per trolley; a trolley that never sent one is not in the list
   findLatestPositions(): Observable<TrolleyPosition[]> {
     return this.http.get<TrolleyPosition[]>('/api/trolley/positions');
+  }
+
+  // where the trolley went between two times, the oldest position first (24 hours at most)
+  findTrip(id: number, from: Date, to: Date): Observable<TrolleyPosition[]> {
+    return this.http.get<TrolleyPosition[]>(`/api/trolley/${id}/positions`, {
+      params: { from: from.toISOString(), to: to.toISOString() },
+    });
   }
 
   create(request: CreateTrolleyRequest): Observable<Trolley> {

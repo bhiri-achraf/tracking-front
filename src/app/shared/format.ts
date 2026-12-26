@@ -28,3 +28,9 @@ export function duration(from: string, to: string): string {
   if (minutes < 60) return `${minutes} min`;
   return `${Math.floor(minutes / 60)} h ${minutes % 60} min`;
 }
+
+// "850 m", "2.4 km"
+export function distance(meters: number): string {
+  const rounded = Math.round(meters);
+  return rounded < 1000 ? `${rounded} m` : `${(meters / 1000).toFixed(1)} km`;
+}

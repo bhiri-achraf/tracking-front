@@ -1,0 +1,51 @@
+<h2 id="trip-title" class="border-b border-stone-200 px-4 py-3 text-sm font-semibold">
+  Trip history
+</h2>
+
+<div class="flex flex-col gap-3 px-4 py-3">
+  <select
+    #trolley
+    class="filter-select w-full"
+    aria-label="Trolley"
+    (change)="chooseTrolley(trolley.value)"
+  >
+    <option value="">Choose a trolley</option>
+    @for (item of trolleys(); track item.id) {
+      <option [value]="item.id">{{ item.name }} ({{ item.code }})</option>
+    }
+  </select>
+
+  @if (trolleyId() !== null) {
+    <select
+      #period
+      class="filter-select w-full"
+      aria-label="Period"
+      (change)="minutes.set(+period.value)"
+    >
+      @for (item of periods; track item.minutes) {
+        <option [value]="item.minutes" [selected]="item.minutes === minutes()">
+          {{ item.label }}
+        </option>
+      }
+    </select>
+
+    @if (error()) {
+      <p class="alert-error" role="alert">{{ error() }}</p>
+    } @else if (trip().length) {
+      <dl class="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1 text-sm">
+        <dt class="text-stone-500">Distance</dt>
+        <dd class="text-right font-medium text-stone-900">{{ distance(meters()) }}</dd>
+        <dt class="text-stone-500">From</dt>
+        <dd class="text-right text-stone-900">{{ dateTime(trip()[0].recordedAt) }}</dd>
+        <dt class="text-stone-500">To</dt>
+        <dd class="text-right text-stone-900">
+          {{ dateTime(trip()[trip().length - 1].recordedAt) }}
+        </dd>
+      </dl>
+    } @else {
+      <p class="text-sm text-stone-500" role="status">
+        {{ loading() ? 'Loading…' : 'No positions in this period.' }}
+      </p>
+    }
+  }
+</div>

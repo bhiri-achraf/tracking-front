@@ -47,6 +47,7 @@ const DEFAULT_CENTER: L.LatLngTuple = [35.8256, 10.6084];
 
 // The map (Leaflet + OpenStreetMap): zones are circles, trolleys are dots with their code.
 //   <app-zone-map [zones]="zones()" [trolleys]="trolleys()" [focus]="place()" (picked)="..." />
+// lines: the way a trolley went, one or more lines.
 // focus: the map moves there each time it gets a new object.
 // picked: the user clicked on the map, at this point.
 @Component({
@@ -59,12 +60,14 @@ const DEFAULT_CENTER: L.LatLngTuple = [35.8256, 10.6084];
 export class ZoneMapComponent {
   readonly zones = input.required<MapZone[]>();
   readonly trolleys = input<MapTrolley[]>([]);
+  readonly lines = input<MapPoint[][]>([]);
   readonly focus = input<MapFocus | null>(null);
   readonly picked = output<MapPoint>();
 
   private readonly host = viewChild.required<ElementRef<HTMLElement>>('host');
   private readonly map = signal<L.Map | null>(null);
   private readonly circles = L.layerGroup();
+  private readonly paths = L.layerGroup();
   // the marker of each trolley (by id), kept so that it moves instead of being drawn again
   private readonly markers = new Map<number, L.Marker>();
   private fitted = false;
@@ -72,6 +75,7 @@ export class ZoneMapComponent {
   constructor() {
     afterNextRender(() => this.createMap());
     effect(() => this.drawZones());
+    effect(() => this.drawLines());
     effect(() => this.drawTrolleys());
     effect(() => this.fitOnce());
     effect(() => this.showFocus());
@@ -87,6 +91,7 @@ export class ZoneMapComponent {
       attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>',
     }).addTo(map);
     this.circles.addTo(map);
+    this.paths.addTo(map);
 
     map.on('click', (event) => {
       const point = event.latlng.wrap();
@@ -121,6 +126,31 @@ export class ZoneMapComponent {
       })
         .bindTooltip(label)
         .addTo(this.circles);
+    }
+  }
+
+  private drawLines(): void {
+    const map = this.map();
+    const lines = this.lines();
+    if (!map) {
+      return;
+    }
+    this.paths.clearLayers();
+    for (const line of lines) {
+      L.polyline(
+        line.map((point): L.LatLngTuple => [point.latitude, point.longitude]),
+        { weight: 4, interactive: false, className: 'stroke-violet-700' },
+      ).addTo(this.paths);
+    }
+    const start = lines[0]?.[0];
+    if (start) {
+      L.circleMarker([start.latitude, start.longitude], {
+        radius: 6,
+        weight: 3,
+        fillOpacity: 1,
+        interactive: false,
+        className: 'fill-white stroke-violet-700',
+      }).addTo(this.paths);
     }
   }
 

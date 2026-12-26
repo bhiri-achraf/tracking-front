@@ -9,6 +9,7 @@
     class="card h-[60dvh] lg:h-[calc(100dvh-13rem)]"
     [zones]="ready() ? (zones() ?? []) : []"
     [trolleys]="ready() ? mapTrolleys() : []"
+    [lines]="tripLines()"
     [focus]="focus()"
   />
 
@@ -59,6 +60,8 @@
         </p>
       }
     </section>
+
+    <app-trip-panel [trolleys]="trolleys() ?? []" [(trip)]="trip" (loaded)="showTrip($event)" />
 
     <section class="card flex flex-col" aria-labelledby="zones-title">
       <h2 id="zones-title" class="border-b border-stone-200 px-4 py-3 text-sm font-semibold">
