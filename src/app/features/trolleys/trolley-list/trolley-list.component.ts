@@ -10,6 +10,7 @@ import { TableColumn } from '../../../shared/table/table.models';
 import { ToastService } from '../../../shared/ui/toasts.component';
 import { TrolleyStatusComponent } from '../trolley-status.component';
 import { TrolleyDialogComponent } from '../trolley-dialog/trolley-dialog.component';
+import { TrolleyZonesDialogComponent } from '../trolley-zones-dialog/trolley-zones-dialog.component';
 import { Trolley, TrolleysApi } from '../trolleys.api';
 
 @Component({
@@ -21,6 +22,7 @@ import { Trolley, TrolleysApi } from '../trolleys.api';
     CellDirective,
     TrolleyStatusComponent,
     TrolleyDialogComponent,
+    TrolleyZonesDialogComponent,
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './trolley-list.component.html',
@@ -30,12 +32,18 @@ export class TrolleyListComponent {
   private readonly api = inject(TrolleysApi);
   private readonly toasts = inject(ToastService);
 
-  // everyone can read; the backend lets only an admin create and edit
-  protected readonly isAdmin = inject(AuthService).isAdmin;
+  private readonly auth = inject(AuthService);
+
+  // everyone can read; the backend lets only an admin create and edit,
+  // and an admin or an operator choose the zones
+  protected readonly isAdmin = this.auth.isAdmin;
   protected readonly timeAgo = timeAgo;
 
   // null = the window is closed, 'new' = create, a trolley = edit it
   protected readonly editing = signal<Trolley | 'new' | null>(null);
+
+  // the trolley whose zones we choose, null = the window is closed
+  protected readonly choosingZones = signal<Trolley | null>(null);
 
   protected readonly table = new TableState<Trolley>((query) => this.api.findAll(query));
 
@@ -44,11 +52,15 @@ export class TrolleyListComponent {
     { key: 'name', label: 'Name', sortable: true },
     { key: 'lastSeenAt', label: 'Last seen', class: 'max-sm:hidden' },
     { key: 'active', label: 'Status' },
-    ...(this.isAdmin() ? [{ key: 'actions', label: 'Actions' }] : []),
+    ...(!this.auth.readOnly() ? [{ key: 'actions', label: 'Actions' }] : []),
   ]);
 
   protected saved(trolley: Trolley): void {
     this.toasts.success(`${trolley.name} is saved`);
     this.table.reload();
+  }
+
+  protected zonesSaved(trolley: Trolley): void {
+    this.toasts.success(`The zones of ${trolley.name} are saved`);
   }
 }

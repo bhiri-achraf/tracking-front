@@ -24,14 +24,26 @@
   </ng-template>
 
   <ng-template appCell="actions" [appCellOf]="table" let-trolley>
-    <button
-      type="button"
-      class="link cursor-pointer"
-      [attr.aria-label]="'Edit ' + trolley.name"
-      (click)="editing.set(trolley)"
-    >
-      Edit
-    </button>
+    <span class="flex flex-row gap-4">
+      <button
+        type="button"
+        class="link cursor-pointer"
+        [attr.aria-label]="'Zones of ' + trolley.name"
+        (click)="choosingZones.set(trolley)"
+      >
+        Zones
+      </button>
+      @if (isAdmin()) {
+        <button
+          type="button"
+          class="link cursor-pointer"
+          [attr.aria-label]="'Edit ' + trolley.name"
+          (click)="editing.set(trolley)"
+        >
+          Edit
+        </button>
+      }
+    </span>
   </ng-template>
 </app-data-table>
 
@@ -40,5 +52,13 @@
     [trolley]="what === 'new' ? null : what"
     (saved)="saved($event)"
     (closed)="editing.set(null)"
+  />
+}
+
+@if (choosingZones(); as trolley) {
+  <app-trolley-zones-dialog
+    [trolley]="trolley"
+    (saved)="zonesSaved(trolley)"
+    (closed)="choosingZones.set(null)"
   />
 }

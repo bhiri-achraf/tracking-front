@@ -2,6 +2,7 @@ import { HttpClient } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { Observable } from 'rxjs';
 import { Page, PageQuery, toParams } from '../../shared/table/table.models';
+import { Zone } from '../zones/zones.api';
 
 // The same shapes as CreateTrolleyRequest, UpdateTrolleyRequest and TrolleyResponse in the backend
 
@@ -48,5 +49,14 @@ export class TrolleysApi {
 
   update(id: number, request: UpdateTrolleyRequest): Observable<Trolley> {
     return this.http.put<Trolley>(`/api/trolley/${id}`, request);
+  }
+
+  findZones(id: number): Observable<Zone[]> {
+    return this.http.get<Zone[]>(`/api/trolley/${id}/zones`);
+  }
+
+  // replaces all the zones of the trolley
+  setZones(id: number, zoneIds: number[]): Observable<Zone[]> {
+    return this.http.put<Zone[]>(`/api/trolley/${id}/zones`, { zoneIds });
   }
 }
