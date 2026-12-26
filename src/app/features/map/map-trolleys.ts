@@ -7,6 +7,7 @@ import { Trolley, TrolleyPosition } from '../trolleys/trolleys.api';
 export function toMapTrolleys(
   trolleys: Trolley[],
   positions: TrolleyPosition[],
+  outsideIds: ReadonlySet<number> = new Set(),
   now = Date.now(),
 ): MapTrolley[] {
   const byTrolley = new Map(positions.map((position) => [position.trolleyId, position]));
@@ -23,6 +24,7 @@ export function toMapTrolleys(
         latitude: position.latitude,
         longitude: position.longitude,
         online: trolleyStatus(trolley, now) === 'online',
+        outside: outsideIds.has(trolley.id),
       },
     ];
   });

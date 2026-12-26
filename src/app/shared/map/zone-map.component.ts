@@ -34,6 +34,7 @@ export interface MapTrolley extends MapPoint {
   code: string;
   name: string;
   online: boolean;
+  outside: boolean; // outside its zones
 }
 
 // A place to show, and how far around it
@@ -193,7 +194,7 @@ function trolleyIcon(trolley: MapTrolley): L.DivIcon {
   root.title = trolley.name;
   const dot = document.createElement('span');
   dot.className = `size-4 shrink-0 rounded-full border-2 border-white shadow ${
-    trolley.online ? 'bg-emerald-600' : 'bg-amber-500'
+    trolley.outside ? 'bg-red-600' : trolley.online ? 'bg-emerald-600' : 'bg-amber-500'
   }`;
   const code = document.createElement('span');
   code.className =

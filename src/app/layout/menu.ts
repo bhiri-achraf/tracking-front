@@ -13,7 +13,13 @@ export interface MenuSection {
 }
 
 export const MENU: MenuSection[] = [
-  { title: 'Live', items: [{ label: 'Map', icon: 'map-pin', path: '/map' }] },
+  {
+    title: 'Live',
+    items: [
+      { label: 'Map', icon: 'map-pin', path: '/map' },
+      { label: 'Alerts', icon: 'alert', path: '/alerts' },
+    ],
+  },
   {
     title: 'Manage',
     items: [

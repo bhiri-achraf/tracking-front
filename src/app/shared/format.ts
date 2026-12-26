@@ -8,3 +8,23 @@ export function timeAgo(iso: string, now = Date.now()): string {
   if (seconds < 604800) return `${Math.floor(seconds / 86400)} days ago`;
   return iso.slice(0, 10);
 }
+
+// "26 Dec, 16:10:39", in the time zone of the user
+export function dateTime(iso: string): string {
+  return new Date(iso).toLocaleString('en-GB', {
+    day: 'numeric',
+    month: 'short',
+    hour: '2-digit',
+    minute: '2-digit',
+    second: '2-digit',
+  });
+}
+
+// "18 s", "5 min", "2 h 10 min"
+export function duration(from: string, to: string): string {
+  const seconds = Math.round((Date.parse(to) - Date.parse(from)) / 1000);
+  if (seconds < 60) return `${seconds} s`;
+  const minutes = Math.floor(seconds / 60);
+  if (minutes < 60) return `${minutes} min`;
+  return `${Math.floor(minutes / 60)} h ${minutes % 60} min`;
+}

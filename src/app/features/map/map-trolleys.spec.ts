@@ -24,6 +24,7 @@ describe('toMapTrolleys', () => {
     const result = toMapTrolleys(
       [trolley(1), trolley(2)],
       [position(2, 35.2), position(1, 35.1)],
+      new Set(),
       now,
     );
     expect(result.map((t) => [t.code, t.latitude, t.online])).toEqual([
@@ -34,12 +35,22 @@ describe('toMapTrolleys', () => {
 
   it('leaves out a trolley without a position, and an inactive one', () => {
     const trolleys = [trolley(1, { lastSeenAt: null }), trolley(2, { active: false })];
-    expect(toMapTrolleys(trolleys, [position(2, 35.2)], now)).toEqual([]);
+    expect(toMapTrolleys(trolleys, [position(2, 35.2)], new Set(), now)).toEqual([]);
+  });
+
+  it('marks a trolley that is outside its zones', () => {
+    const result = toMapTrolleys(
+      [trolley(1), trolley(2)],
+      [position(1, 35.1), position(2, 35.2)],
+      new Set([2]),
+      now,
+    );
+    expect(result.map((t) => t.outside)).toEqual([false, true]);
   });
 
   it('keeps a trolley that lost its connection, but not online', () => {
     const lost = trolley(1, { lastSeenAt: '2026-12-26T11:00:00Z' });
-    expect(toMapTrolleys([lost], [position(1, 35.1)], now)[0].online).toBe(false);
+    expect(toMapTrolleys([lost], [position(1, 35.1)], new Set(), now)[0].online).toBe(false);
   });
 });
 

@@ -3,12 +3,13 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { RouterLink } from '@angular/router';
 import { EMPTY, catchError, exhaustMap, filter, forkJoin, timer } from 'rxjs';
 import { errorMessage } from '../../core/auth/api-error';
-import { LivePositionsService } from '../../core/live/live-positions.service';
+import { LiveService } from '../../core/live/live.service';
 import { PageHeaderComponent } from '../../shared/components/page-header.component';
 import { timeAgo } from '../../shared/format';
 import { IconComponent } from '../../shared/icon/icon.component';
 import { MapFocus, ZoneMapComponent } from '../../shared/map/zone-map.component';
 import { allPages } from '../../shared/table/all-pages';
+import { OpenAlertsService } from '../alerts/open-alerts.service';
 import { TrolleyStatusComponent } from '../trolleys/trolley-status.component';
 import { Trolley, TrolleyPosition, TrolleysApi } from '../trolleys/trolleys.api';
 import { Zone, ZonesApi } from '../zones/zones.api';
@@ -36,9 +37,11 @@ const LIVE_REFRESH_TICKS = 6;
 export class MapPageComponent {
   private readonly zonesApi = inject(ZonesApi);
   private readonly trolleysApi = inject(TrolleysApi);
-  private readonly livePositions = inject(LivePositionsService);
+  private readonly liveService = inject(LiveService);
 
-  protected readonly live = this.livePositions.connected;
+  protected readonly live = this.liveService.connected;
+  // the trolleys that are outside their zones now
+  protected readonly outsideIds = inject(OpenAlertsService).trolleyIds;
 
   protected readonly zones = signal<Zone[] | null>(null); // null = still loading
   protected readonly trolleys = signal<Trolley[] | null>(null);
@@ -48,7 +51,7 @@ export class MapPageComponent {
   protected readonly focus = signal<MapFocus | null>(null);
 
   protected readonly mapTrolleys = computed(() =>
-    toMapTrolleys(this.trolleys() ?? [], this.positions()),
+    toMapTrolleys(this.trolleys() ?? [], this.positions(), this.outsideIds()),
   );
   // false until both lists are here, so the first view of the map shows everything
   protected readonly ready = computed(() => this.zones() !== null && this.trolleys() !== null);
@@ -65,8 +68,8 @@ export class MapPageComponent {
         error: (err) => this.error.set(errorMessage(err)),
       });
 
-    this.livePositions
-      .positions()
+    this.liveService
+      .watch<TrolleyPosition>('/topic/positions')
       .pipe(takeUntilDestroyed())
       .subscribe((position) => this.showPosition(position));
 

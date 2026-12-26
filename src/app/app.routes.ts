@@ -30,6 +30,14 @@ export const routes: Routes = [
           import('./features/map/map-page.component').then((m) => m.MapPageComponent),
       },
       {
+        path: 'alerts',
+        title: 'Alerts · Tracking',
+        loadComponent: () =>
+          import('./features/alerts/alert-list/alert-list.component').then(
+            (m) => m.AlertListComponent,
+          ),
+      },
+      {
         path: 'trolleys',
         title: 'Trolleys · Tracking',
         loadComponent: () =>

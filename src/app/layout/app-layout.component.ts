@@ -11,6 +11,7 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { NavigationEnd, Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { filter } from 'rxjs';
 import { AuthService } from '../core/auth/auth.service';
+import { OpenAlertsService } from '../features/alerts/open-alerts.service';
 import { IconComponent } from '../shared/icon/icon.component';
 import { MENU } from './menu';
 
@@ -34,7 +35,11 @@ export class AppLayoutComponent {
   private readonly auth = inject(AuthService);
   private readonly router = inject(Router);
 
+  private readonly openAlerts = inject(OpenAlertsService);
+
   protected readonly menu = MENU;
+  // the red number next to "Alerts"
+  protected readonly alertCount = this.openAlerts.count;
 
   // desktop: icon-only rail, remembered between visits
   protected readonly collapsed = signal(readCollapsed());
@@ -62,6 +67,8 @@ export class AppLayoutComponent {
   );
 
   constructor() {
+    this.openAlerts.watch().pipe(takeUntilDestroyed()).subscribe();
+
     effect(() => {
       try {
         localStorage.setItem(COLLAPSED_KEY, String(this.collapsed()));

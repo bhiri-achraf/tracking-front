@@ -43,7 +43,11 @@
               }
             </span>
           </span>
-          <app-trolley-status [trolley]="trolley" />
+          @if (trolley.active && outsideIds().has(trolley.id)) {
+            <span class="badge badge-red">Outside</span>
+          } @else {
+            <app-trolley-status [trolley]="trolley" />
+          }
         </button>
       } @empty {
         <p class="px-4 py-6 text-center text-sm text-stone-500">

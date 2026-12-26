@@ -1,0 +1,26 @@
+<app-page-header title="Alerts" description="Each time a trolley left its zones." />
+
+<app-data-table [state]="table" [columns]="columns" emptyText="No alerts yet.">
+  <ng-template appCell="trolley" [appCellOf]="table" let-alert>
+    <span class="flex flex-col">
+      <span class="font-medium text-stone-900">{{ alert.trolleyName }}</span>
+      <span class="font-mono text-xs text-stone-500">{{ alert.trolleyCode }}</span>
+    </span>
+  </ng-template>
+
+  <ng-template appCell="leftAt" [appCellOf]="table" let-alert>{{
+    dateTime(alert.leftAt)
+  }}</ng-template>
+
+  <ng-template appCell="returnedAt" [appCellOf]="table" let-alert>{{
+    alert.returnedAt ? dateTime(alert.returnedAt) : '—'
+  }}</ng-template>
+
+  <ng-template appCell="status" [appCellOf]="table" let-alert>
+    @if (alert.returnedAt) {
+      {{ duration(alert.leftAt, alert.returnedAt) }}
+    } @else {
+      <span class="badge badge-red">Still outside</span>
+    }
+  </ng-template>
+</app-data-table>
