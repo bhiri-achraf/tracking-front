@@ -27,3 +27,19 @@ export function toMapTrolleys(
     ];
   });
 }
+
+// Adds new positions to the known ones, and keeps the newest of each trolley.
+// Positions can arrive in the wrong order: an older one must not move a trolley back.
+export function newestPositions(
+  known: TrolleyPosition[],
+  incoming: TrolleyPosition[],
+): TrolleyPosition[] {
+  const byTrolley = new Map(known.map((position) => [position.trolleyId, position]));
+  for (const position of incoming) {
+    const current = byTrolley.get(position.trolleyId);
+    if (!current || Date.parse(position.recordedAt) >= Date.parse(current.recordedAt)) {
+      byTrolley.set(position.trolleyId, position);
+    }
+  }
+  return [...byTrolley.values()];
+}

@@ -1,8 +1,9 @@
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { RouterLink } from '@angular/router';
-import { EMPTY, catchError, exhaustMap, forkJoin, timer } from 'rxjs';
+import { EMPTY, catchError, exhaustMap, filter, forkJoin, timer } from 'rxjs';
 import { errorMessage } from '../../core/auth/api-error';
+import { LivePositionsService } from '../../core/live/live-positions.service';
 import { PageHeaderComponent } from '../../shared/components/page-header.component';
 import { timeAgo } from '../../shared/format';
 import { IconComponent } from '../../shared/icon/icon.component';
@@ -11,11 +12,14 @@ import { allPages } from '../../shared/table/all-pages';
 import { TrolleyStatusComponent } from '../trolleys/trolley-status.component';
 import { Trolley, TrolleyPosition, TrolleysApi } from '../trolleys/trolleys.api';
 import { Zone, ZonesApi } from '../zones/zones.api';
-import { toMapTrolleys } from './map-trolleys';
+import { newestPositions, toMapTrolleys } from './map-trolleys';
 
 const REFRESH_MS = 5_000;
+// with the live connection, we still ask for everything again, but only once every 6 times (30 seconds)
+const LIVE_REFRESH_TICKS = 6;
 
-// The zones and the trolleys on the map. The trolleys are asked again every 5 seconds.
+// The zones and the trolleys on the map.
+// The backend sends each new position live. If that connection is lost, the page asks every 5 seconds.
 @Component({
   selector: 'app-map-page',
   imports: [
@@ -32,6 +36,9 @@ const REFRESH_MS = 5_000;
 export class MapPageComponent {
   private readonly zonesApi = inject(ZonesApi);
   private readonly trolleysApi = inject(TrolleysApi);
+  private readonly livePositions = inject(LivePositionsService);
+
+  protected readonly live = this.livePositions.connected;
 
   protected readonly zones = signal<Zone[] | null>(null); // null = still loading
   protected readonly trolleys = signal<Trolley[] | null>(null);
@@ -58,9 +65,15 @@ export class MapPageComponent {
         error: (err) => this.error.set(errorMessage(err)),
       });
 
+    this.livePositions
+      .positions()
+      .pipe(takeUntilDestroyed())
+      .subscribe((position) => this.showPosition(position));
+
     // exhaustMap: if one answer is slow, don't start a second question
     timer(0, REFRESH_MS)
       .pipe(
+        filter((tick) => !this.live() || tick % LIVE_REFRESH_TICKS === 0),
         exhaustMap(() =>
           forkJoin({
             trolleys: allPages((query) => this.trolleysApi.findAll(query), 'code,asc'),
@@ -75,12 +88,25 @@ export class MapPageComponent {
         takeUntilDestroyed(),
       )
       .subscribe(({ trolleys, positions }) => {
-        this.positions.set(positions);
+        this.positions.update((known) => newestPositions(known, positions));
         this.trolleys.set(trolleys);
         if (this.zones()) {
           this.error.set(null);
         }
       });
+  }
+
+  // one new position, just sent by the backend
+  private showPosition(position: TrolleyPosition): void {
+    this.positions.update((known) => newestPositions(known, [position]));
+    this.trolleys.update(
+      (trolleys) =>
+        trolleys?.map((trolley) =>
+          trolley.id === position.trolleyId
+            ? { ...trolley, lastSeenAt: position.receivedAt }
+            : trolley,
+        ) ?? null,
+    );
   }
 
   protected isOnMap(trolley: Trolley): boolean {

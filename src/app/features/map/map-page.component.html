@@ -14,9 +14,19 @@
 
   <div class="flex flex-col gap-6 lg:h-[calc(100dvh-13rem)] lg:overflow-y-auto">
     <section class="card flex flex-col" aria-labelledby="trolleys-title">
-      <h2 id="trolleys-title" class="border-b border-stone-200 px-4 py-3 text-sm font-semibold">
-        Trolleys
-      </h2>
+      <div
+        class="flex flex-row items-center justify-between gap-3 border-b border-stone-200 px-4 py-3"
+      >
+        <h2 id="trolleys-title" class="text-sm font-semibold">Trolleys</h2>
+        <span class="flex flex-row items-center gap-1.5 text-xs text-stone-500" role="status">
+          <span
+            class="size-2 rounded-full"
+            [class]="live() ? 'bg-emerald-600' : 'bg-amber-500'"
+            aria-hidden="true"
+          ></span>
+          {{ live() ? 'Live' : 'Every 5 seconds' }}
+        </span>
+      </div>
       @for (trolley of trolleys(); track trolley.id) {
         <button
           type="button"

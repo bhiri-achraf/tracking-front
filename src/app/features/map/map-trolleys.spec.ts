@@ -1,5 +1,5 @@
 import { Trolley, TrolleyPosition } from '../trolleys/trolleys.api';
-import { toMapTrolleys } from './map-trolleys';
+import { newestPositions, toMapTrolleys } from './map-trolleys';
 
 describe('toMapTrolleys', () => {
   const now = Date.parse('2026-12-26T12:00:00Z');
@@ -40,5 +40,33 @@ describe('toMapTrolleys', () => {
   it('keeps a trolley that lost its connection, but not online', () => {
     const lost = trolley(1, { lastSeenAt: '2026-12-26T11:00:00Z' });
     expect(toMapTrolleys([lost], [position(1, 35.1)], now)[0].online).toBe(false);
+  });
+});
+
+describe('newestPositions', () => {
+  const position = (trolleyId: number, recordedAt: string, latitude: number): TrolleyPosition => ({
+    id: 1,
+    trolleyId,
+    latitude,
+    longitude: 10.6,
+    recordedAt,
+    receivedAt: recordedAt,
+  });
+  const known = [
+    position(1, '2026-12-26T12:00:05Z', 35.1),
+    position(2, '2026-12-26T12:00:05Z', 35.2),
+  ];
+
+  it('moves only the trolley of the new position', () => {
+    const result = newestPositions(known, [position(1, '2026-12-26T12:00:05.5Z', 35.9)]);
+    expect(result.map((p) => p.latitude)).toEqual([35.9, 35.2]);
+  });
+
+  it('ignores an older position that arrives late', () => {
+    expect(newestPositions(known, [position(1, '2026-12-26T12:00:01Z', 35.9)])).toEqual(known);
+  });
+
+  it('adds the first position of a trolley', () => {
+    expect(newestPositions([], known)).toEqual(known);
   });
 });
